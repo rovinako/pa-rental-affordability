@@ -1,6 +1,6 @@
 # Pennsylvania’s Rental Affordability Divide
 
-Predicting rent burden across communities — a CMPSC 445 machine learning project.
+Predicting rent burden across communities.
 
 ## Research question
 
@@ -36,4 +36,3 @@ Planning and repository setup. Data collection and model development have not st
 
 ## AI assistance
 
-AI has assisted with topic selection, project planning, and this initial repository documentation. The final report will document subsequent AI assistance and the team’s verification work.
