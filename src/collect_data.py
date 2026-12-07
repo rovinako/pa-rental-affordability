@@ -11,7 +11,9 @@ from getpass import getpass
 import json
 import os
 from pathlib import Path
+import re
 import sys
+from urllib.parse import urlsplit
 
 import requests
 
@@ -40,15 +42,36 @@ def fetch_json(url, params=None):
         response = requests.get(url, params=params, timeout=90)
     except requests.RequestException:
         raise RuntimeError("Census request failed. Check your connection and retry.") from None
+    # Census key failures redirect to HTML pages that return HTTP 200.
+    # Inspect only the path; never print the URL, body, or query containing a key.
+    error_page = urlsplit(response.url).path.rsplit("/", 1)[-1]
+    if error_page == "invalid_key.html":
+        raise RuntimeError(
+            "Census rejected the supplied API key. Copy only the key code from your Census email, "
+            "not the activation link, and confirm that this same key was activated."
+        )
+    if error_page == "missing_key.html":
+        raise RuntimeError("Census did not receive an API key. Enter the key code at the hidden prompt.")
     if response.status_code != 200:
         raise RuntimeError(f"Census returned HTTP {response.status_code}. Check the key and retry.")
     try:
         return response.json()
     except ValueError:
         raise RuntimeError(
-            "Census returned a non-JSON response. A missing or inactive API key may be the cause. "
-            "Request and activate a key at https://api.census.gov/data/key_signup.html"
+            "Census returned an unexpected non-JSON response, not a recognized key-error page. "
+            "This may be a service or network issue. Retry with --check-key to isolate key access."
         ) from None
+
+
+def normalize_key(value):
+    """Handle accidental wrapping quotes, but reject URLs and internal spaces."""
+    key = value.strip().strip("\"'\u201c\u201d\u2018\u2019").strip()
+    if not re.fullmatch(r"[A-Za-z0-9]+", key):
+        raise RuntimeError(
+            "Enter only the API key code from the Census email, without a URL, 'key=', or spaces. "
+            "Your input has not been sent."
+        )
+    return key
 
 
 def validate_rows(payload):
@@ -78,7 +101,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--metadata-only", action="store_true",
                         help="Verify variable definitions without requesting tract data or an API key.")
+    parser.add_argument("--check-key", action="store_true",
+                        help="Check the key using a small Pennsylvania query without saving data.")
     args = parser.parse_args()
+    if args.metadata_only and args.check_key:
+        parser.error("Choose --metadata-only or --check-key, not both.")
+    key = None
+    if not args.metadata_only:
+        value = os.environ.get("CENSUS_API_KEY", "").strip()
+        if not value and sys.stdin.isatty():
+            value = getpass("Census API key (hidden): ").strip()
+        if not value:
+            raise RuntimeError("A Census API key is required. Run interactively to enter it, or set CENSUS_API_KEY.")
+        key = normalize_key(value)
+    if args.check_key:
+        result = fetch_json(BASE_URL, {"get": "NAME", "for": "state:42", "key": key})
+        if result != [["NAME", "state"], ["Pennsylvania", "42"]]:
+            raise RuntimeError("Census returned unexpected data for the small key check.")
+        print("Key accepted: Census returned Pennsylvania data. You can run the full collector.")
+        return
     # Group metadata includes margin-of-error fields omitted by the global list.
     metadata = {}
     for group in sorted({code.split("_")[0] for code in ESTIMATES}):
@@ -89,12 +130,6 @@ def main():
     if args.metadata_only:
         print(f"Verified {len(VARIABLES)} estimate/margin-of-error variables for the 2024 ACS.")
         return
-
-    key = os.environ.get("CENSUS_API_KEY", "").strip()
-    if not key and sys.stdin.isatty():
-        key = getpass("Census API key (hidden): ").strip()
-    if not key:
-        raise RuntimeError("A Census API key is required. Run interactively to enter it, or set CENSUS_API_KEY.")
 
     # 43 requested fields: below the API's 50-variable limit.
     public_params = {"get": ",".join(["NAME", *VARIABLES]), "for": "tract:*", "in": "state:42"}

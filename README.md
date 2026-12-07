@@ -86,3 +86,7 @@ Tests use explicitly synthetic rows to check arithmetic and edge cases. Passing 
 AI assisted with the Python environment, initial collector, and setup documentation. Variable identifiers were checked against Census metadata. The actual data download and preprocessing remain pending.
 
 AI also assisted with the preparation script and five synthetic-data checks. Actual tract collection and empirical data review remain pending activation of a Census API key.
+
+### Troubleshooting API access
+
+Run `python src/collect_data.py --check-key` to test a small Pennsylvania request before downloading tract data. Paste only the API key code from the Census email at the hidden prompt, not the activation URL. The script distinguishes Census missing-key and invalid-key pages from unrelated non-JSON responses, and never prints the key or response URL. A successful key check does not download or save tract data.
