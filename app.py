@@ -149,7 +149,7 @@ else:
     display.columns = ['Model','CV MAE (pp)','Test MAE (pp)','Test RMSE (pp)','Test R²','Selected by CV']
     display['Model'] = display.Model.str.replace('_',' ').str.title()
     st.dataframe(display.round(3), hide_index=True, use_container_width=True)
-    st.bar_chart(display.set_index('Model')[['CV MAE (pp)','Test MAE (pp)']], color=[TEAL,ORANGE])
+    st.bar_chart(display.set_index('Model')[['CV MAE (pp)','Test MAE (pp)']], color=[TEAL,ORANGE], stack=False, y_label='MAE (percentage points)')
     st.write('The selected model minimizes mean five-fold county-grouped cross-validation MAE. Held-out test scores were not used for selection. Lower MAE and RMSE are better; higher R² is better. Low R² indicates limited explanatory power.')
     predictions = read_csv(training/'test_predictions.csv')
     predictions = predictions.loc[(predictions.scenario == key) & (predictions.model == selected.model)]

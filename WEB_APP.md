@@ -8,11 +8,11 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-The dashboard reads the latest polarization report and its linked training run. All report pages work with the committed CSV and PNG files. Predictions require the trusted original model files in `reports/training_20261207T002428_650958Z/`:
+The dashboard reads the latest polarization report and its linked training run. The repository includes the CSV reports, PNG charts, and both trained model files in `reports/training_20261207T002428_650958Z/`:
 
 - `all_usable_selected_model.joblib`
 - `at_least_100_renters_selected_model.joblib`
 
-Request these from your partner. The app verifies their SHA-256 hashes against the analysis manifest before loading. If retraining instead, follow the original README through analysis to generate a matching new report and models. Never load untrusted joblib files. Do not commit API keys. Models are ignored by the existing Git configuration; arrange trusted model provisioning separately for deployment.
+After cloning or pulling the repository, no separate model download or Census API key is needed to run the app. The app verifies the model files' SHA-256 hashes against the analysis manifest before loading. If retraining instead, follow the original README through analysis to generate a matching new report and models. Never load untrusted joblib files. Do not commit API keys. These two original models are tracked in Git; newly generated model files remain ignored by the existing Git configuration.
 
 New files: app.py, .streamlit/config.toml, WEB_APP.md. requirements.txt adds Streamlit. Original ML code and reports are unchanged.
