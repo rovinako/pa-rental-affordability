@@ -29,12 +29,12 @@ The project measures community-level disparities during the selected survey peri
 - Documented source code and reproducible data preparation
 - Model evaluation and polarization analysis
 - Hosted prediction application
-- Project report, including AI usage disclosure
+- [Final project report (Word)](reports/Pennsylvania_Rental_Affordability_Report.docx), including AI usage disclosure
 - 1–2 minute demonstration video
 
 ## Status
 
-Data collection, preparation, model comparison, polarization analysis, and the hosted web application are complete. The dataset contains 3,385 usable Pennsylvania tracts; 61 tracts were excluded because their rent-burden denominator was zero. The shared report includes the live app link and showcase screenshot. Tedi is preparing the 1–2 minute demonstration video. The final report and video still need to be added to this repository.
+Data collection, preparation, model comparison, polarization analysis, and the hosted web application are complete. The dataset contains 3,385 usable Pennsylvania tracts; 61 tracts were excluded because their rent-burden denominator was zero. The shared report includes the live app link and showcase screenshot. Tedi is preparing the 1–2 minute demonstration video. The final report is included in this repository; the demonstration video will be added when complete.
 
 ## AI assistance
 
