@@ -10,9 +10,9 @@ Explore the dashboard and run predictions in your browser without an account or 
 
 Which community characteristics predict the percentage of renter households spending at least 30% of their income on rent and utilities across Pennsylvania census tracts?
 
-## Planned scope
+## Project scope
 
-- Use one consistent release of U.S. Census American Community Survey five-year estimates.
+- Use the 2024 U.S. Census American Community Survey five-year estimates (2020–2024).
 - Calculate rent burden from table B25070, excluding households for which the rent-to-income percentage cannot be computed.
 - Explore income, rent, employment, education, and housing characteristics.
 - Compare multiple linear regression, decision tree regression, and random forest regression against a training-mean baseline.
@@ -20,11 +20,9 @@ Which community characteristics predict the percentage of renter households spen
 - Analyze geographic affordability gaps and model limitations.
 - Build a hosted web app that runs the trained model on a community profile.
 
-K-means clustering is an optional extension.
-
 ## Interpretation
 
-The project measures community-level disparities during the selected survey period. Predictions are not forecasts of future rents or assessments of individual households. Associations do not establish causation. Survey uncertainty and possible bias will be discussed in the report.
+The project measures community-level disparities during the selected survey period. Predictions are not forecasts of future rents or assessments of individual households. Associations do not establish causation. The report discusses survey uncertainty and possible bias.
 
 ## Deliverables
 
@@ -36,7 +34,7 @@ The project measures community-level disparities during the selected survey peri
 
 ## Status
 
-Data collection, preparation, model comparison, polarization analysis, and the hosted web application are complete. The dataset contains 3,385 usable Pennsylvania tracts; 61 tracts were excluded because their rent-burden denominator was zero. The report draft needs its final app showcase, and the demonstration video remains to be recorded.
+Data collection, preparation, model comparison, polarization analysis, and the hosted web application are complete. The dataset contains 3,385 usable Pennsylvania tracts; 61 tracts were excluded because their rent-burden denominator was zero. The shared report includes the live app link and showcase screenshot. Tedi is preparing the 1–2 minute demonstration video. The final report and video still need to be added to this repository.
 
 ## AI assistance
 
@@ -61,11 +59,11 @@ Request a key at https://api.census.gov/data/key_signup.html and activate it usi
 
 The collector uses the **2020–2024 ACS five-year release**, not a single-year snapshot. It downloads all Pennsylvania census tracts, 21 estimates, and their 21 margins of error. Each successful run creates a separate timestamped folder under `data/raw/` containing raw JSON, CSV, official variable metadata, and a provenance manifest. Generated downloads are excluded from Git.
 
-The target will be calculated during preprocessing as:
+The preparation script calculates the target as:
 
 `100 * (B25070_007E + B25070_008E + B25070_009E + B25070_010E) / (B25070_001E - B25070_011E)`
 
-Exclude invalid/nonpositive denominators and treat Census special missing-value codes as missing before calculation. Do not use the target ingredients as model inputs. Preserve geography codes as strings to retain leading zeroes. The retained margins of error require assessment during preprocessing; the collector does not yet calculate uncertainty for derived percentages.
+Exclude invalid/nonpositive denominators and treat Census special missing-value codes as missing before calculation. Do not use the target ingredients as model inputs. Preserve geography codes as strings to retain leading zeroes. The retained margins of error are saved for review; the project does not calculate uncertainty for derived percentages.
 
 After a successful download, run:
 
@@ -81,11 +79,13 @@ The preparation script uses the most recent collector download, or accepts `--in
 - `quality.csv`: target denominator, usability flag, missing-feature count, and original component margins of error for every input tract.
 - `quality_report.json`: exclusions, sentinel counts, feature missingness, source path, and limitations.
 
-Invalid targets are excluded; missing features remain missing for later training-only imputation. No survey-reliability threshold has yet been applied, and derived-rate uncertainty still needs assessment. Review small denominators and margins of error before modeling. When loading processed files, preserve GEOID, state, county, tract, and county_fips as strings.
+Invalid targets are excluded; missing features remain missing for later training-only imputation. The main analysis retains all usable tracts; a sensitivity analysis also uses tracts with at least 100 eligible renter households. This cutoff is not an official survey-reliability threshold. Derived-rate uncertainty remains a limitation. When loading processed files, preserve GEOID, state, county, tract, and county_fips as strings.
 
-Tests use explicitly synthetic rows to check arithmetic and edge cases. Passing these checks does not establish the quality of real Census data. Training and the app will be added after the actual dataset is reviewed.
+Tests use explicitly synthetic rows to check arithmetic and edge cases. Passing these checks does not establish the quality of real Census data. Training, evaluation, and the hosted app are complete.
 
 ### Setup assistance log
+
+Historical setup notes below describe the early development stage. Data collection, preprocessing, training, and deployment are now complete.
 
 AI assisted with the Python environment, initial collector, and setup documentation. Variable identifiers were checked against Census metadata. The actual data download and preprocessing remain pending.
 
@@ -106,7 +106,7 @@ The script reserves 20% of counties (seed 42) for final testing and uses five-fo
 
 Two scenarios share the same county assignment: all usable tracts, and tracts with at least 100 renter households with computable rent-to-income percentages. This exploratory threshold is not an official Census reliability rule. `common_test_sensitivity.csv` evaluates both scenarios on the same >=100-renter test tracts, separating the effect of retraining from a changed evaluation population.
 
-Each run writes a timestamped folder under `reports/` with model comparisons, full tuning results, test predictions, split assignments, data hashes, and selected pipelines. Pipelines are trained only on the training counties and saved locally as `.joblib` files (ignored by Git). Only load model files you trust. Do not retune repeatedly against the reported holdout scores. Geographic correlation across county boundaries and ACS survey uncertainty remain limitations.
+Each run writes a timestamped folder under `reports/` with model comparisons, full tuning results, test predictions, split assignments, data hashes, and selected pipelines. Pipelines are trained only on the training counties and saved as `.joblib` files. The two original selected models are tracked in `reports/training_20261207T002428_650958Z/` so the app runs after cloning. Newly generated model files remain ignored by Git. Only load model files you trust. Do not retune repeatedly against the reported holdout scores. Geographic correlation across county boundaries and ACS survey uncertainty remain limitations.
 
 AI assisted with this training implementation and its validation checks. Model selection and results should be reviewed by both team members before inclusion in the final report.
 
@@ -130,4 +130,4 @@ The script verifies input hashes against the training run, measures equal-tract 
 
 Initial results are in [the analysis draft](reports/polarization_20261207T003139_822116Z/analysis.md) and [interpretation notes](reports/polarization_20261207T003139_822116Z/interpretation.md). The observed P90–P10 gap is 47.44 percentage points across all usable tracts and 43.89 in the restricted sample. Rent, poverty, and household income lead the forest's importance ranking in both scenarios. These findings describe disparity and model reliance, not causation or proof of two separate clusters.
 
-The analysis uses local model files saved by the training step. On a new machine, reproduce collection, preparation, and training first. No API key is needed for analysis once those local artifacts exist. The web app, final report, and demonstration video remain outstanding.
+The analysis script needs the cleaned local data and matching training artifacts. To reproduce the analysis on a new machine, run collection, preparation, training, and analysis in that order. To use the dashboard, the included models and reports are sufficient; no data collection or API key is needed. See [WEB_APP.md](WEB_APP.md).

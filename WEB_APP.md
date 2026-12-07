@@ -17,10 +17,10 @@ The dashboard reads the latest polarization report and its linked training run. 
 
 After cloning or pulling the repository, no separate model download or Census API key is needed to run the app. The app verifies the model files' SHA-256 hashes against the analysis manifest before loading. If retraining instead, follow the original README through analysis to generate a matching new report and models. Never load untrusted joblib files. Do not commit API keys. These two original models are tracked in Git; newly generated model files remain ignored by the existing Git configuration.
 
-New files: app.py, .streamlit/config.toml, WEB_APP.md. requirements.txt adds Streamlit. Original ML code and reports are unchanged.
+The entrypoint is `app.py`, the theme settings are in `.streamlit/config.toml`, and `requirements.txt` includes Streamlit and the model dependencies.
 
 ## Hosting on Streamlit Community Cloud
 
 Deploy the public GitHub repository `rovinako/pa-rental-affordability`, branch `main`, with `app.py` as the entrypoint. In Advanced settings, select Python 3.13 to match the training environment. Dependencies, reports, charts, and the two original models are included in the repository. No secrets or Census API key are required for inference.
 
-The app is deployed on Streamlit Community Cloud with Python 3.13. The public URL is listed above and in the README. Both study populations were checked on the hosted Community Predictor: the default profile returned 52.46% for all usable tracts and 50.71% for tracts with at least 100 eligible renters. Add the live link and screenshots to the final report.
+The app is deployed on Streamlit Community Cloud with Python 3.13. The public URL is listed above and in the README. Both study populations were checked on the hosted Community Predictor: the default profile returned 52.46% for all usable tracts and 50.71% for tracts with at least 100 eligible renters. The shared report includes the live link and a screenshot of the Model Performance page. Tedi is preparing the demonstration video.
