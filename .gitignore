@@ -230,3 +230,6 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+
+# Trained binary models are reproducible from the scripts and local data.
+*.joblib

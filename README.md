@@ -32,7 +32,7 @@ The project measures community-level disparities during the selected survey peri
 
 ## Status
 
-Python setup and the initial data collector are implemented locally. The collector has not yet downloaded tract data; an activated Census API key is required. Model development has not started.
+Data collection, preparation, and initial model comparison are complete. The dataset contains 3,385 usable Pennsylvania tracts; 61 tracts were excluded because their rent-burden denominator was zero. The web application and final report remain to be developed.
 
 ## AI assistance
 
@@ -90,3 +90,28 @@ AI also assisted with the preparation script and five synthetic-data checks. Act
 ### Troubleshooting API access
 
 Run `python src/collect_data.py --check-key` to test a small Pennsylvania request before downloading tract data. Paste only the API key code from the Census email at the hidden prompt, not the activation URL. The script distinguishes Census missing-key and invalid-key pages from unrelated non-JSON responses, and never prints the key or response URL. A successful key check does not download or save tract data.
+
+## Model training
+
+```sh
+python -m pip install -r requirements.txt
+python src/train_model.py
+```
+
+The script reserves 20% of counties (seed 42) for final testing and uses five-fold county-grouped cross-validation on the remaining counties. Median imputation is fitted inside each pipeline and fold. It compares a training-mean baseline, multiple linear regression, a tuned decision tree, and a tuned random forest. Selection uses cross-validation MAE, not test performance. Scores are unweighted across tracts, with MAE/RMSE in percentage points.
+
+Two scenarios share the same county assignment: all usable tracts, and tracts with at least 100 renter households with computable rent-to-income percentages. This exploratory threshold is not an official Census reliability rule. `common_test_sensitivity.csv` evaluates both scenarios on the same >=100-renter test tracts, separating the effect of retraining from a changed evaluation population.
+
+Each run writes a timestamped folder under `reports/` with model comparisons, full tuning results, test predictions, split assignments, data hashes, and selected pipelines. Pipelines are trained only on the training counties and saved locally as `.joblib` files (ignored by Git). Only load model files you trust. Do not retune repeatedly against the reported holdout scores. Geographic correlation across county boundaries and ACS survey uncertainty remain limitations.
+
+AI assisted with this training implementation and its validation checks. Model selection and results should be reviewed by both team members before inclusion in the final report.
+
+## Initial training results
+
+Run: `reports/training_20261207T002428_650958Z/`. The county holdout contains 677 tracts across 14 counties; training contains 2,708 tracts across 53 counties.
+
+Random Forest was selected by grouped cross-validation (MAE 12.982 percentage points). On the held-out all-usable test set, MAE was 13.806 for Random Forest, 13.451 for Linear Regression, 14.314 for Decision Tree, and 14.627 for the mean baseline. The selected forest's RMSE was 18.215 and R-squared was 0.067. Linear Regression performed slightly better on this particular test set; this does not change the selection made from cross-validation.
+
+After excluding tracts with fewer than 100 eligible renter households, the selected forest's test MAE was 12.165, RMSE 15.709, and R-squared 0.113. This uses a different test population. On the identical 569 >=100-renter test tracts, forest MAE changed from 12.370 (trained on all usable training tracts) to 12.165 (trained only on >=100-renter training tracts). Thus most of the apparent improvement in the headline sensitivity score reflects which tracts are evaluated, with a smaller improvement from retraining.
+
+These results indicate modest predictive performance, not a highly accurate model or causal explanation. Twelve automated checks passed, and reloaded saved pipelines reproduced the stored test predictions. Survey uncertainty, top-coded medians, and sensitivity to the county split remain limitations.
