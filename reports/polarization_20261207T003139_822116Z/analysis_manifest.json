@@ -1,0 +1,17 @@
+{
+  "training_run": "training_20261207T002428_650958Z",
+  "data_hashes": {
+    "tracts_clean.csv": "f47841451aa58d30ea8c39220b04e6fa9f3dcd9215791fe29043182445ab735a",
+    "quality.csv": "c2c6eef227d5364ed1febb05b24aa7b75a24dcf7e4328eea5dacf84618078463"
+  },
+  "model_hashes": {
+    "all_usable": "c0a1fd63f7ce7ed84980d79f79257cefa8369520c6f3368e6fc7feeea026efee",
+    "at_least_100_renters": "680536deeef3831e50b0f5b964cd2c2a0f238571d5c70693b57c4194f3209da2"
+  },
+  "permutations": 30,
+  "seed": 42,
+  "importance_scoring": "neg_mean_absolute_error",
+  "quantile_method": "pandas linear interpolation; equal tract weights",
+  "sensitivity_threshold": 100,
+  "no_model_refitting": true
+}

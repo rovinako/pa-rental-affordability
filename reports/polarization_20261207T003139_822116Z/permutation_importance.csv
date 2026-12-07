@@ -1,0 +1,15 @@
+scenario,model,test_rows,feature,mae_increase_mean_pp,permutation_sd_pp
+all_usable,random_forest,677,median_household_income,0.5435815458342927,0.1217699537559752
+all_usable,random_forest,677,median_gross_rent,1.7480852022954636,0.16443598827185443
+all_usable,random_forest,677,unemployment_pct,0.06257021358120311,0.05425852260479699
+all_usable,random_forest,677,poverty_pct,1.2052695197456935,0.19978899680049944
+all_usable,random_forest,677,bachelors_or_higher_pct,0.13579882654256886,0.05434627955254248
+all_usable,random_forest,677,renter_occupied_pct,-0.06926087002632576,0.06516340161202742
+all_usable,random_forest,677,vacant_housing_pct,-0.006012335118160136,0.05070672517957131
+at_least_100_renters,random_forest,569,median_household_income,0.7825108384460564,0.13811202021968355
+at_least_100_renters,random_forest,569,median_gross_rent,1.979702828982705,0.26827667812555006
+at_least_100_renters,random_forest,569,unemployment_pct,0.08061335476236144,0.04306011411037881
+at_least_100_renters,random_forest,569,poverty_pct,0.9218397933633931,0.19090412346491262
+at_least_100_renters,random_forest,569,bachelors_or_higher_pct,0.11800822525404217,0.048602490334839786
+at_least_100_renters,random_forest,569,renter_occupied_pct,0.023672322043301365,0.04703688173256891
+at_least_100_renters,random_forest,569,vacant_housing_pct,-0.042609762292821964,0.06378062258110416

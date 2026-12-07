@@ -115,3 +115,15 @@ Random Forest was selected by grouped cross-validation (MAE 12.982 percentage po
 After excluding tracts with fewer than 100 eligible renter households, the selected forest's test MAE was 12.165, RMSE 15.709, and R-squared 0.113. This uses a different test population. On the identical 569 >=100-renter test tracts, forest MAE changed from 12.370 (trained on all usable training tracts) to 12.165 (trained only on >=100-renter training tracts). Thus most of the apparent improvement in the headline sensitivity score reflects which tracts are evaluated, with a smaller improvement from retraining.
 
 These results indicate modest predictive performance, not a highly accurate model or causal explanation. Twelve automated checks passed, and reloaded saved pipelines reproduced the stored test predictions. Survey uncertainty, top-coded medians, and sensitivity to the county split remain limitations.
+
+## Polarization analysis
+
+```sh
+python src/analyze_polarization.py
+```
+
+The script verifies input hashes against the training run, measures equal-tract P90–P10 affordability gaps, compares the >=100-eligible-renter sensitivity population, and measures held-out permutation importance without refitting models. It creates three labeled charts, descriptive feature comparisons, a draft analysis, and reproducibility metadata.
+
+Initial results are in [the analysis draft](reports/polarization_20261207T003139_822116Z/analysis.md) and [interpretation notes](reports/polarization_20261207T003139_822116Z/interpretation.md). The observed P90–P10 gap is 47.44 percentage points across all usable tracts and 43.89 in the restricted sample. Rent, poverty, and household income lead the forest's importance ranking in both scenarios. These findings describe disparity and model reliance, not causation or proof of two separate clusters.
+
+The analysis uses local model files saved by the training step. On a new machine, reproduce collection, preparation, and training first. No API key is needed for analysis once those local artifacts exist. The web app, final report, and demonstration video remain outstanding.
