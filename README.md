@@ -32,7 +32,39 @@ The project measures community-level disparities during the selected survey peri
 
 ## Status
 
-Planning and repository setup. Data collection and model development have not started.
+Python setup and the initial data collector are implemented locally. The collector has not yet downloaded tract data; an activated Census API key is required. Model development has not started.
 
 ## AI assistance
 
+
+## Python setup
+
+Use Python 3.13 (tested) and regular `.py` scripts. From this repository folder:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python src/collect_data.py --metadata-only
+python src/collect_data.py
+```
+
+On Windows, activate with `.venv\Scripts\Activate.ps1` in PowerShell.
+
+Request a key at https://api.census.gov/data/key_signup.html and activate it using the Census email. The collector prompts for the key without displaying it; it also supports the `CENSUS_API_KEY` environment variable. Do not put the key in source code or commit it.
+
+## Data collection
+
+The collector uses the **2020–2024 ACS five-year release**, not a single-year snapshot. It downloads all Pennsylvania census tracts, 21 estimates, and their 21 margins of error. Each successful run creates a separate timestamped folder under `data/raw/` containing raw JSON, CSV, official variable metadata, and a provenance manifest. Generated downloads are excluded from Git.
+
+The target will be calculated during preprocessing as:
+
+`100 * (B25070_007E + B25070_008E + B25070_009E + B25070_010E) / (B25070_001E - B25070_011E)`
+
+Exclude invalid/nonpositive denominators and treat Census special missing-value codes as missing before calculation. Do not use the target ingredients as model inputs. Preserve geography codes as strings to retain leading zeroes. The retained margins of error require assessment during preprocessing; the collector does not yet calculate uncertainty for derived percentages.
+
+Next: implement `src/prepare_data.py` to clean the downloaded values, calculate feature rates and the target, and document exclusions. Training and the app will be added after the dataset is reviewed.
+
+### Setup assistance log
+
+AI assisted with the Python environment, initial collector, and setup documentation. Variable identifiers were checked against Census metadata. The actual data download and preprocessing remain pending.
