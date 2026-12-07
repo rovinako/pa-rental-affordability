@@ -63,8 +63,26 @@ The target will be calculated during preprocessing as:
 
 Exclude invalid/nonpositive denominators and treat Census special missing-value codes as missing before calculation. Do not use the target ingredients as model inputs. Preserve geography codes as strings to retain leading zeroes. The retained margins of error require assessment during preprocessing; the collector does not yet calculate uncertainty for derived percentages.
 
-Next: implement `src/prepare_data.py` to clean the downloaded values, calculate feature rates and the target, and document exclusions. Training and the app will be added after the dataset is reviewed.
+After a successful download, run:
+
+```sh
+python src/prepare_data.py
+python -m unittest discover -s tests -v
+```
+
+The preparation script uses the most recent collector download, or accepts `--input data/raw/<download-folder>/tracts.csv`. It writes a new timestamped folder in `data/processed/` with:
+
+- `tracts_clean.csv`: geography identifiers, seven candidate features, and the target.
+- `data_dictionary.csv`: variable roles, units, and formulas.
+- `quality.csv`: target denominator, usability flag, missing-feature count, and original component margins of error for every input tract.
+- `quality_report.json`: exclusions, sentinel counts, feature missingness, source path, and limitations.
+
+Invalid targets are excluded; missing features remain missing for later training-only imputation. No survey-reliability threshold has yet been applied, and derived-rate uncertainty still needs assessment. Review small denominators and margins of error before modeling. When loading processed files, preserve GEOID, state, county, tract, and county_fips as strings.
+
+Tests use explicitly synthetic rows to check arithmetic and edge cases. Passing these checks does not establish the quality of real Census data. Training and the app will be added after the actual dataset is reviewed.
 
 ### Setup assistance log
 
 AI assisted with the Python environment, initial collector, and setup documentation. Variable identifiers were checked against Census metadata. The actual data download and preprocessing remain pending.
+
+AI also assisted with the preparation script and five synthetic-data checks. Actual tract collection and empirical data review remain pending activation of a Census API key.
