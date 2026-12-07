@@ -2,6 +2,10 @@
 
 Predicting rent burden across communities.
 
+**Live app:** [The Rent Divide](https://pa-rental-affordability.streamlit.app/)
+
+Explore the dashboard and run predictions in your browser without an account or API key. See [web app instructions](WEB_APP.md) for local setup and hosting details.
+
 ## Research question
 
 Which community characteristics predict the percentage of renter households spending at least 30% of their income on rent and utilities across Pennsylvania census tracts?
@@ -32,7 +36,7 @@ The project measures community-level disparities during the selected survey peri
 
 ## Status
 
-Data collection, preparation, and initial model comparison are complete. The dataset contains 3,385 usable Pennsylvania tracts; 61 tracts were excluded because their rent-burden denominator was zero. The web application and final report remain to be developed.
+Data collection, preparation, model comparison, polarization analysis, and the hosted web application are complete. The dataset contains 3,385 usable Pennsylvania tracts; 61 tracts were excluded because their rent-burden denominator was zero. The report draft needs its final app showcase, and the demonstration video remains to be recorded.
 
 ## AI assistance
 

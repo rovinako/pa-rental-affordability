@@ -1,5 +1,7 @@
 # The Rent Divide — web application
 
+**Public app:** https://pa-rental-affordability.streamlit.app/
+
 Use Python 3.13 (the original training manifest records 3.13.7).
 From the repository root:
 
@@ -21,4 +23,4 @@ New files: app.py, .streamlit/config.toml, WEB_APP.md. requirements.txt adds Str
 
 Deploy the public GitHub repository `rovinako/pa-rental-affordability`, branch `main`, with `app.py` as the entrypoint. In Advanced settings, select Python 3.13 to match the training environment. Dependencies, reports, charts, and the two original models are included in the repository. No secrets or Census API key are required for inference.
 
-After deployment, test all four pages and run the Community Predictor for both study populations. Add the confirmed public app URL to the README and final report.
+The app is deployed on Streamlit Community Cloud with Python 3.13. The public URL is listed above and in the README. Both study populations were checked on the hosted Community Predictor: the default profile returned 52.46% for all usable tracts and 50.71% for tracts with at least 100 eligible renters. Add the live link and screenshots to the final report.
